@@ -31,6 +31,7 @@ namespace {
 constexpr size_t kMaxSweepBatch = 32768;
 constexpr size_t kDefaultSweepStart = 8;
 constexpr size_t kDefaultSweepMax = 1U << 20;
+constexpr int    kWarmupIters = 5;
 
 enum class OpType
 {
@@ -331,8 +332,10 @@ public:
     int run()
     {
         // Warmup to match benchmark.py flow.
-        if (run_once(cfg_.buffer_size, cfg_.transfer_batch_size) < 0) {
-            return 1;
+        for (int i = 0; i < kWarmupIters; ++i) {
+            if (run_once(cfg_.buffer_size, cfg_.transfer_batch_size) < 0) {
+                return 1;
+            }
         }
 
         std::vector<std::vector<std::string>> rows;
